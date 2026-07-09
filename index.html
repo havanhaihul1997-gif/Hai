@@ -1,0 +1,1793 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeTrack · Quản Lý Vận Hành</title>
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --accent:        #E8380D;
+  --accent-dim:    #FFF0EC;
+  --accent-hover:  #C42F0A;
+  --sidebar-bg:    #1B2235;
+  --sidebar-hover: #252E45;
+  --sidebar-active:#2E3A55;
+  --sidebar-text:  #A8B3CC;
+  --sidebar-head:  #FFFFFF;
+  --bg:            #F4F6FA;
+  --surface:       #FFFFFF;
+  --border:        #E4E8F0;
+  --text:          #1B2235;
+  --text-2:        #64718A;
+  --text-3:        #9AA3B5;
+  --success:       #10B981;
+  --success-dim:   #ECFDF5;
+  --warning:       #F59E0B;
+  --warning-dim:   #FFFBEB;
+  --danger:        #EF4444;
+  --danger-dim:    #FEF2F2;
+  --info:          #3B82F6;
+  --shadow-sm: 0 1px 3px rgba(27,34,53,.06), 0 1px 2px rgba(27,34,53,.04);
+  --shadow:    0 4px 12px rgba(27,34,53,.08), 0 1px 4px rgba(27,34,53,.05);
+  --r:    8px;
+  --r-sm: 5px;
+  font-size: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:       #111827;
+    --surface:  #1F2937;
+    --border:   #2D3748;
+    --text:     #F1F5F9;
+    --text-2:   #94A3B8;
+    --text-3:   #64748B;
+    --accent-dim: #2D1507;
+    --success-dim:#052E1C;
+    --warning-dim:#2D1F00;
+    --danger-dim: #2D0A0A;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+    --shadow:    0 4px 12px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg:       #111827;
+  --surface:  #1F2937;
+  --border:   #2D3748;
+  --text:     #F1F5F9;
+  --text-2:   #94A3B8;
+  --text-3:   #64748B;
+  --accent-dim: #2D1507;
+  --success-dim:#052E1C;
+  --warning-dim:#2D1F00;
+  --danger-dim: #2D0A0A;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  --shadow:    0 4px 12px rgba(0,0,0,.35);
+}
+:root[data-theme="light"] {
+  --bg:       #F4F6FA;
+  --surface:  #FFFFFF;
+  --border:   #E4E8F0;
+  --text:     #1B2235;
+  --text-2:   #64718A;
+  --text-3:   #9AA3B5;
+  --accent-dim: #FFF0EC;
+  --success-dim:#ECFDF5;
+  --warning-dim:#FFFBEB;
+  --danger-dim: #FEF2F2;
+  --shadow-sm: 0 1px 3px rgba(27,34,53,.06), 0 1px 2px rgba(27,34,53,.04);
+  --shadow:    0 4px 12px rgba(27,34,53,.08), 0 1px 4px rgba(27,34,53,.05);
+}
+
+/* ─── RESET ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+/* ─── SIDEBAR ────────────────────────────────────────────── */
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #2E3A55 transparent;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: #2E3A55; border-radius: 4px; }
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff; letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+.logo-text { color: var(--sidebar-head); font-weight: 700; font-size: 14px; line-height: 1.2; }
+.logo-text span { display: block; font-weight: 400; font-size: 11px; color: var(--sidebar-text); }
+
+.hub-selector {
+  margin: 12px 10px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+  transition: background .15s;
+}
+.hub-selector:hover { background: rgba(255,255,255,.10); }
+.hub-name { color: var(--sidebar-head); font-size: 12px; font-weight: 600; }
+.hub-sub  { color: var(--sidebar-text); font-size: 11px; margin-top: 1px; }
+.hub-selector svg { color: var(--sidebar-text); flex-shrink: 0; }
+
+.nav-section {
+  padding: 14px 0 4px;
+}
+.nav-section-label {
+  padding: 0 16px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sidebar-text);
+  opacity: .6;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  border-radius: 0;
+  user-select: none;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-item.active {
+  background: var(--sidebar-active);
+  color: #fff;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 6px; bottom: 6px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+.nav-item svg { flex-shrink: 0; opacity: .75; }
+.nav-item.active svg, .nav-item:hover svg { opacity: 1; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  line-height: 16px;
+}
+.nav-item .chevron {
+  margin-left: auto;
+  transition: transform .2s;
+  opacity: .5;
+}
+.nav-item.open .chevron { transform: rotate(90deg); }
+
+.nav-sub {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height .25s ease;
+}
+.nav-sub.open { max-height: 500px; }
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px 7px 38px;
+  color: var(--sidebar-text);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.nav-sub-item:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-sub-item.active { color: #fff; background: rgba(232,56,13,.18); }
+.nav-sub-item.active::before { display: none; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.sf-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.sf-name  { color: #fff; font-size: 12.5px; font-weight: 600; }
+.sf-role  { color: var(--sidebar-text); font-size: 11px; }
+
+/* ─── MAIN ───────────────────────────────────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── TOPBAR ─────────────────────────────────────────────── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+}
+.topbar-breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text-2);
+}
+.topbar-breadcrumb .sep { opacity: .4; }
+.topbar-breadcrumb .current { color: var(--text); font-weight: 600; }
+
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.topbar-btn {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2);
+  transition: background .12s, color .12s;
+  position: relative;
+}
+.topbar-btn:hover { background: var(--bg); color: var(--text); }
+.topbar-btn .dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: var(--accent); border-radius: 50%;
+  border: 2px solid var(--surface);
+}
+.topbar-divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+.topbar-user {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 8px; border-radius: var(--r-sm);
+  cursor: pointer; transition: background .12s;
+}
+.topbar-user:hover { background: var(--bg); }
+.tu-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+}
+.tu-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.theme-toggle {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2); cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.theme-toggle:hover { background: var(--bg); color: var(--text); }
+
+/* ─── PAGE ───────────────────────────────────────────────── */
+.page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: none;
+}
+.page.active { display: block; }
+
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+.page-sub { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+.page-header-actions { display: flex; gap: 8px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .12s, box-shadow .12s;
+  border: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.btn-secondary:hover { background: var(--bg); }
+
+/* ─── KPI CARDS ──────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 10px;
+  transition: box-shadow .15s;
+}
+.kpi-card:hover { box-shadow: var(--shadow); }
+.kpi-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.kpi-label { font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.kpi-icon {
+  width: 34px; height: 34px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.kpi-val { font-size: 26px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
+.kpi-footer { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.kpi-delta { display: flex; align-items: center; gap: 3px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi-delta.up   { color: var(--success); }
+.kpi-delta.down { color: var(--danger); }
+.kpi-delta.neu  { color: var(--text-3); }
+.kpi-period { color: var(--text-3); }
+
+/* ─── GRID LAYOUT ────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 340px 1fr; gap: 16px; margin-bottom: 20px; }
+.col-span-2 { grid-column: span 2; }
+
+/* ─── CARD ───────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13.5px; font-weight: 700; color: var(--text);
+}
+.card-title .accent-bar {
+  width: 3px; height: 14px; background: var(--accent); border-radius: 2px;
+}
+.card-action { font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; }
+.card-action:hover { opacity: .8; }
+.card-body { padding: 18px; }
+
+/* ─── DONUT CHART ────────────────────────────────────────── */
+.donut-wrap {
+  display: flex; align-items: center; gap: 20px;
+  padding: 16px 18px;
+}
+.donut-canvas-wrap { position: relative; flex-shrink: 0; }
+.donut-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center; pointer-events: none;
+}
+.donut-center-val { font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.donut-center-lbl { font-size: 10px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 10px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.legend-label { font-size: 12.5px; color: var(--text-2); flex: 1; }
+.legend-val { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.legend-pct { font-size: 11px; color: var(--text-3); margin-left: 4px; }
+
+/* ─── TABLE ──────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left;
+  padding: 9px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+:root[data-theme="dark"] thead th { background: rgba(255,255,255,.03); }
+@media (prefers-color-scheme: dark) { thead th { background: rgba(255,255,255,.03); } }
+:root[data-theme="light"] thead th { background: var(--bg); }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg); }
+tbody td { padding: 10px 14px; font-size: 13px; color: var(--text); }
+.td-num { font-variant-numeric: tabular-nums; font-weight: 600; }
+.td-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+/* ─── STATUS CHIPS ───────────────────────────────────────── */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.chip-success { background: var(--success-dim); color: var(--success); }
+.chip-warning { background: var(--warning-dim); color: #B45309; }
+.chip-danger  { background: var(--danger-dim);  color: var(--danger); }
+.chip-info    { background: #EFF6FF; color: var(--info); }
+:root[data-theme="dark"] .chip-info { background: #1E3A5F; }
+@media (prefers-color-scheme: dark) { .chip-info { background: #1E3A5F; } }
+:root[data-theme="light"] .chip-info { background: #EFF6FF; }
+.chip-neutral { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+
+.chip::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* ─── PROGRESS BAR ───────────────────────────────────────── */
+.prog-wrap { display: flex; flex-direction: column; gap: 12px; padding: 6px 0; }
+.prog-row { display: flex; flex-direction: column; gap: 5px; }
+.prog-head { display: flex; justify-content: space-between; align-items: center; }
+.prog-name { font-size: 12.5px; color: var(--text); font-weight: 500; }
+.prog-val  { font-size: 12.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.prog-bar-track {
+  height: 6px; background: var(--bg);
+  border-radius: 3px; overflow: hidden;
+  border: 1px solid var(--border);
+}
+.prog-bar-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+
+/* ─── MINI STATS ROW ─────────────────────────────────────── */
+.mini-stats { display: flex; gap: 0; border-top: 1px solid var(--border); }
+.mini-stat {
+  flex: 1;
+  padding: 14px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.mini-stat:last-child { border-right: none; }
+.mini-stat-val { font-size: 20px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.mini-stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 3px; font-weight: 500; }
+
+/* ─── ATTENDANCE TABLE (Vận Hành) ────────────────────────── */
+.search-bar {
+  display: flex; gap: 10px; align-items: center;
+  margin-bottom: 16px;
+}
+.search-input {
+  flex: 1;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  box-shadow: var(--shadow-sm);
+}
+.search-input input {
+  border: none; background: none; outline: none;
+  font-family: inherit; font-size: 13px; color: var(--text);
+  width: 100%;
+}
+.search-input input::placeholder { color: var(--text-3); }
+.filter-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer; transition: background .12s;
+}
+.filter-btn:hover { background: var(--bg); }
+.filter-select {
+  padding: 8px 12px; border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: inherit; font-size: 13px; color: var(--text);
+  box-shadow: var(--shadow-sm); cursor: pointer; outline: none;
+}
+
+/* ─── ATTENDANCE ACTIONS ─────────────────────────────────── */
+.action-row {
+  display: flex; gap: 8px; align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.count-badge {
+  font-size: 12px; color: var(--text-2); margin-left: auto;
+}
+.count-badge strong { color: var(--text); font-weight: 700; }
+
+/* ─── CHECK IN BOX ───────────────────────────────────────── */
+.checkin-box {
+  background: linear-gradient(135deg, var(--accent) 0%, #C42F0A 100%);
+  border-radius: var(--r);
+  padding: 20px;
+  color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.checkin-info .cb-title { font-size: 13px; font-weight: 600; opacity: .85; }
+.checkin-info .cb-time  { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.checkin-info .cb-date  { font-size: 12.5px; opacity: .75; }
+.checkin-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.checkin-btn {
+  padding: 8px 20px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  border: 2px solid rgba(255,255,255,.6);
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  transition: background .15s;
+}
+.checkin-btn:hover { background: rgba(255,255,255,.25); }
+.checkin-btn.in { background: #fff; color: var(--accent); border-color: #fff; }
+.cb-status { font-size: 12px; opacity: .8; display: flex; align-items: center; gap: 5px; }
+
+/* ─── RIDER CARDS ────────────────────────────────────────── */
+.rider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.rider-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: box-shadow .15s, transform .1s;
+}
+.rider-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.rider-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rider-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.rider-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.rider-id   { font-size: 11.5px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.rider-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.rs-item { text-align: center; }
+.rs-val  { font-size: 16px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.rs-lbl  { font-size: 10px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.rider-footer {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ─── EMPTY STATE ────────────────────────────────────────── */
+.coming-soon {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 300px; gap: 12px; color: var(--text-3);
+}
+.coming-soon-icon { font-size: 40px; opacity: .4; }
+.coming-soon h3 { font-size: 16px; font-weight: 700; color: var(--text-2); }
+.coming-soon p  { font-size: 13px; text-align: center; max-width: 280px; }
+
+/* ─── SCROLLBAR ──────────────────────────────────────────── */
+.page::-webkit-scrollbar { width: 6px; }
+.page::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ─── TABS ───────────────────────────────────────────────── */
+.tab-bar {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.tab {
+  padding: 12px 16px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-2); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .12s, border-color .12s;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ─── TIMELINE ───────────────────────────────────────────── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item {
+  display: flex; gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-dot-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 3px; }
+.tl-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid;
+  flex-shrink: 0;
+}
+.tl-dot.success { border-color: var(--success); background: var(--success); }
+.tl-dot.warning { border-color: var(--warning); background: var(--warning); }
+.tl-dot.neutral { border-color: var(--text-3); background: transparent; }
+.tl-content { flex: 1; }
+.tl-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.tl-desc  { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.tl-time  { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ─── UTIL ───────────────────────────────────────────────── */
+.flex-center { display: flex; align-items: center; gap: 8px; }
+.mt-4  { margin-top: 4px; }
+.mt-8  { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.text-sm { font-size: 12px; }
+.text-muted { color: var(--text-2); }
+.font-bold { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">TT</div>
+    <div class="logo-text">TimeTrack
+      <span>Hệ thống vận hành</span>
+    </div>
+  </div>
+
+  <div class="hub-selector">
+    <div>
+      <div class="hub-name">45-DLK Buôn Hồ Hub</div>
+      <div class="hub-sub">AMH.LM · Đang hoạt động</div>
+    </div>
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
+    </svg>
+  </div>
+
+  <!-- MAIN NAV -->
+  <div class="nav-section">
+    <div class="nav-section-label">Tổng quan</div>
+
+    <div class="nav-item active" onclick="navigate('dashboard', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </div>
+  </div>
+
+  <!-- VẬN HÀNH -->
+  <div class="nav-section">
+    <div class="nav-section-label">Vận Hành</div>
+
+    <div class="nav-item" id="nav-vanhanh" onclick="toggleGroup('vanhanh', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+        <rect x="9" y="3" width="6" height="4" rx="1"/>
+        <path d="M9 12h6M9 16h4"/>
+      </svg>
+      Vận Hành
+      <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+    <div class="nav-sub" id="sub-vanhanh">
+      <div class="nav-sub-item active" onclick="navigate('checkcong', this)">Chấm Công</div>
+      <div class="nav-sub-item" onclick="navigate('lichlamviec', this)">Lịch Làm Việc</div>
+      <div class="nav-sub-item" onclick="navigate('calamviec', this)">Quản Lý Ca</div>
+      <div class="nav-sub-item" onclick="navigate('theodoidon', this)">Theo Dõi Đơn Hàng</div>
+      <div class="nav-sub-item" onclick="navigate('baocao', this)">Báo Cáo</div>
+    </div>
+
+    <div class="nav-item" id="nav-exception" onclick="toggleGroup('exception', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Xử Lý Ngoại Lệ
+      <span class="badge">3</span>
+    </div>
+    <div class="nav-sub" id="sub-exception">
+      <div class="nav-sub-item" onclick="navigate('ngoaile', this)">Danh Sách NL</div>
+      <div class="nav-sub-item" onclick="navigate('ngoaile', this)">Nghỉ Phép</div>
+      <div class="nav-sub-item" onclick="navigate('ngoaile', this)">Làm Thêm Giờ</div>
+    </div>
+
+    <div class="nav-item" onclick="navigate('ngoaile', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+      Màn Hình Điểm Danh
+    </div>
+
+    <div class="nav-item" onclick="navigate('ngoaile', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Xuất Báo Cáo
+    </div>
+  </div>
+
+  <!-- RIDER -->
+  <div class="nav-section">
+    <div class="nav-section-label">Rider</div>
+
+    <div class="nav-item" id="nav-rider" onclick="toggleGroup('rider', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      Rider
+      <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+    <div class="nav-sub" id="sub-rider">
+      <div class="nav-sub-item" onclick="navigate('rider', this)">Danh Sách Rider</div>
+      <div class="nav-sub-item" onclick="navigate('rider', this)">Hiệu Suất</div>
+      <div class="nav-sub-item" onclick="navigate('rider', this)">Tuyến Đường</div>
+    </div>
+  </div>
+
+  <div style="height: 16px;"></div>
+
+  <div class="sidebar-footer">
+    <div class="sf-avatar">HV</div>
+    <div>
+      <div class="sf-name">Hải Văn</div>
+      <div class="sf-role">Quản lý vận hành</div>
+    </div>
+    <svg style="margin-left:auto;color:var(--sidebar-text)" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+    </svg>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN AREA
+═══════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <span>Dashboard</span>
+      <span class="sep">/</span>
+      <span id="breadcrumb-current" class="current">Tổng Quan</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-btn" title="Thông báo">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+        </svg>
+        <span class="dot"></span>
+      </button>
+      <button class="topbar-btn" title="Cài đặt">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+      <div class="topbar-divider"></div>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Đổi giao diện">
+        <svg id="theme-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+      <div class="topbar-divider"></div>
+      <div class="topbar-user">
+        <div class="tu-avatar">HV</div>
+        <span class="tu-name">hai.van</span>
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-3)">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── DASHBOARD PAGE ─────────────────────────── -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Cập nhật lúc 08:40 · 9 Tháng 7, 2026</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-secondary">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
+          </svg>
+          Lọc
+        </button>
+        <button class="btn btn-primary">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Xuất báo cáo
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Có mặt hôm nay</div>
+          <div class="kpi-icon" style="background:var(--success-dim)">
+            <svg width="17" height="17" fill="none" stroke="var(--success)" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-val">142</div>
+        <div class="kpi-footer">
+          <span class="kpi-delta up">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+            +8
+          </span>
+          <span class="kpi-period">so với hôm qua</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Vắng mặt</div>
+          <div class="kpi-icon" style="background:var(--danger-dim)">
+            <svg width="17" height="17" fill="none" stroke="var(--danger)" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
+              <line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-val">12</div>
+        <div class="kpi-footer">
+          <span class="kpi-delta down">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            -3
+          </span>
+          <span class="kpi-period">so với hôm qua</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Đơn hàng hôm nay</div>
+          <div class="kpi-icon" style="background:var(--accent-dim)">
+            <svg width="17" height="17" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 8a2 2 0 002 2h8a2 2 0 002-2l1-8"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-val">1,695</div>
+        <div class="kpi-footer">
+          <span class="kpi-delta up">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+            +12%
+          </span>
+          <span class="kpi-period">so với L7D avg</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Ngày xử lý đơn</div>
+          <div class="kpi-icon" style="background:var(--warning-dim)">
+            <svg width="17" height="17" fill="none" stroke="var(--warning)" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-val" style="color:var(--warning)">1.4</div>
+        <div class="kpi-footer">
+          <span class="kpi-delta neu">Mục tiêu: /1.0</span>
+          <span class="kpi-period">· cần cải thiện</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="grid-3">
+      <!-- Donut -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="accent-bar"></span>Tỷ Lệ Điểm Danh</div>
+          <span class="card-action">Chi tiết →</span>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-canvas-wrap">
+            <canvas id="donut-attendance" width="140" height="140"></canvas>
+            <div class="donut-center">
+              <div class="donut-center-val">92%</div>
+              <div class="donut-center-lbl">Có mặt</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#10B981"></div>
+              <div class="legend-label">Đúng giờ</div>
+              <div class="legend-val">118<span class="legend-pct">68%</span></div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#F59E0B"></div>
+              <div class="legend-label">Trễ giờ</div>
+              <div class="legend-val">24<span class="legend-pct">14%</span></div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#EF4444"></div>
+              <div class="legend-label">Vắng mặt</div>
+              <div class="legend-val">12<span class="legend-pct">7%</span></div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#94A3B8"></div>
+              <div class="legend-label">Chưa điểm danh</div>
+              <div class="legend-val">19<span class="legend-pct">11%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-val">173</div>
+            <div class="mini-stat-lbl">Tổng NV</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val" style="color:var(--success)">142</div>
+            <div class="mini-stat-lbl">Có mặt</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val" style="color:var(--danger)">12</div>
+            <div class="mini-stat-lbl">Vắng</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hiệu suất theo ca -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="accent-bar"></span>Hiệu Suất Theo Ca</div>
+          <span class="card-action">Xem tất cả →</span>
+        </div>
+        <div class="card-body">
+          <div class="prog-wrap">
+            <div class="prog-row">
+              <div class="prog-head">
+                <span class="prog-name">Ca Sáng (06:00–14:00)</span>
+                <span class="prog-val" style="color:var(--success)">97%</span>
+              </div>
+              <div class="prog-bar-track">
+                <div class="prog-bar-fill" style="width:97%;background:var(--success)"></div>
+              </div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-head">
+                <span class="prog-name">Ca Chiều (14:00–22:00)</span>
+                <span class="prog-val" style="color:var(--success)">89%</span>
+              </div>
+              <div class="prog-bar-track">
+                <div class="prog-bar-fill" style="width:89%;background:var(--success)"></div>
+              </div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-head">
+                <span class="prog-name">Ca Tối (22:00–06:00)</span>
+                <span class="prog-val" style="color:var(--warning)">74%</span>
+              </div>
+              <div class="prog-bar-track">
+                <div class="prog-bar-fill" style="width:74%;background:var(--warning)"></div>
+              </div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-head">
+                <span class="prog-name">Ca Hành Chính (08:00–17:00)</span>
+                <span class="prog-val" style="color:var(--success)">100%</span>
+              </div>
+              <div class="prog-bar-track">
+                <div class="prog-bar-fill" style="width:100%;background:var(--accent)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-header" style="border-top:1px solid var(--border);border-bottom:none;padding-bottom:0">
+          <div class="card-title" style="font-size:12px"><span class="accent-bar"></span>Hoạt Động Gần Đây</div>
+        </div>
+        <div class="card-body" style="padding-top:14px">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot success"></div></div>
+              <div class="tl-content">
+                <div class="tl-title">Nguyễn Văn A đã check-in</div>
+                <div class="tl-desc">Ca sáng · Cổng B</div>
+              </div>
+              <div class="tl-time">08:02</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot warning"></div></div>
+              <div class="tl-content">
+                <div class="tl-title">Trần Thị B check-in trễ</div>
+                <div class="tl-desc">Trễ 18 phút · Ca sáng</div>
+              </div>
+              <div class="tl-time">08:18</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot success"></div></div>
+              <div class="tl-content">
+                <div class="tl-title">Lê Văn C đã check-in</div>
+                <div class="tl-desc">Ca hành chính · Văn phòng</div>
+              </div>
+              <div class="tl-time">08:01</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot neutral"></div></div>
+              <div class="tl-content">
+                <div class="tl-title">Phạm Thị D — Nghỉ phép</div>
+                <div class="tl-desc">Đã duyệt · 1 ngày</div>
+              </div>
+              <div class="tl-time">07:30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKLOG TABLE -->
+    <div class="card mb-16">
+      <div class="card-header">
+        <div class="card-title"><span class="accent-bar"></span>Backlog Nhân Viên Chưa Điểm Danh</div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="font-size:12px;color:var(--text-3)">Cập nhật 09 Jul 08:38</span>
+          <span class="card-action">Gửi nhắc nhở →</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nhân viên</th>
+              <th>Bộ phận</th>
+              <th>Ca làm việc</th>
+              <th>Giờ vào</th>
+              <th>Trạng thái</th>
+              <th>Tuổi tác (Ngày)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div style="font-weight:600">Hoàng Minh T.</div>
+                <div class="td-sub">NV-2041</div>
+              </td>
+              <td><span class="text-muted text-sm">Giao hàng</span></td>
+              <td><span class="text-sm">Ca Sáng</span></td>
+              <td class="td-num">06:00</td>
+              <td><span class="chip chip-warning">Chưa vào</span></td>
+              <td class="td-num">0</td>
+              <td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px">Liên hệ</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:600">Vũ Thị L.</div>
+                <div class="td-sub">NV-1887</div>
+              </td>
+              <td><span class="text-muted text-sm">Kho hàng</span></td>
+              <td><span class="text-sm">Ca Sáng</span></td>
+              <td class="td-num">06:00</td>
+              <td><span class="chip chip-danger">Vắng mặt</span></td>
+              <td class="td-num">1</td>
+              <td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px">Liên hệ</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:600">Đỗ Quang H.</div>
+                <div class="td-sub">NV-2103</div>
+              </td>
+              <td><span class="text-muted text-sm">Bốc xếp</span></td>
+              <td><span class="text-sm">Ca Sáng</span></td>
+              <td class="td-num">06:00</td>
+              <td><span class="chip chip-warning">Trễ</span></td>
+              <td class="td-num">0</td>
+              <td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px">Liên hệ</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:600">Ngô Thị P.</div>
+                <div class="td-sub">NV-1654</div>
+              </td>
+              <td><span class="text-muted text-sm">Kiểm hàng</span></td>
+              <td><span class="text-sm">Ca Hành Chính</span></td>
+              <td class="td-num">08:00</td>
+              <td><span class="chip chip-neutral">Chưa đến giờ</span></td>
+              <td class="td-num">0</td>
+              <td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px">Liên hệ</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDER + LINEHAUL -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="accent-bar"></span>Khối Lượng Đơn Hàng</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Loại</th><th>Tổng</th><th>Avg L7D</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Forward Inbound</td>
+                <td class="td-num">1,695</td>
+                <td class="td-num" style="color:var(--text-3)">2,170</td>
+                <td><span class="chip chip-warning">Dưới mức</span></td>
+              </tr>
+              <tr>
+                <td>Return Inbound</td>
+                <td class="td-num">0</td>
+                <td class="td-num" style="color:var(--text-3)">—</td>
+                <td><span class="chip chip-neutral">Chưa có</span></td>
+              </tr>
+              <tr>
+                <td>Delivered to Buyer</td>
+                <td class="td-num">5</td>
+                <td class="td-num" style="color:var(--text-3)">2,170</td>
+                <td><span class="chip chip-danger">Thấp</span></td>
+              </tr>
+              <tr>
+                <td>Returned to Seller</td>
+                <td class="td-num">0</td>
+                <td class="td-num" style="color:var(--text-3)">—</td>
+                <td><span class="chip chip-neutral">Chưa có</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="accent-bar"></span>Linehaul Trip</div>
+          <span class="card-action">Xem tất cả →</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Trip ID</th><th>ATD</th><th>ETA</th><th>Đơn</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-num" style="font-size:12.5px">LT1Q794T4W2W1</td>
+                <td class="td-num">04:59</td>
+                <td class="td-num">05:29</td>
+                <td class="td-num">1,676</td>
+                <td><span class="chip chip-success">Đã đến</span></td>
+              </tr>
+              <tr>
+                <td class="td-num" style="font-size:12.5px">LT1Q784T4VJ61</td>
+                <td class="td-num">17:42</td>
+                <td class="td-num">17:59</td>
+                <td class="td-num">5</td>
+                <td><span class="chip chip-success">Đã đến</span></td>
+              </tr>
+              <tr>
+                <td class="td-num" style="font-size:12.5px">LT1Q784T4VJ51</td>
+                <td class="td-num">14:59</td>
+                <td class="td-num">15:56</td>
+                <td class="td-num">1,109</td>
+                <td><span class="chip chip-success">Đã đến</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div><!-- /dashboard -->
+
+  <!-- ─── CHECK CÔNG PAGE ────────────────────────── -->
+  <div class="page" id="page-checkcong">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Chấm Công</div>
+        <div class="page-sub">Quản lý điểm danh nhân viên · 9 Tháng 7, 2026</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-secondary">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          Chọn ngày
+        </button>
+        <button class="btn btn-primary" onclick="handleCheckin()">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Check-in nhanh
+        </button>
+      </div>
+    </div>
+
+    <!-- Check-in box -->
+    <div class="checkin-box">
+      <div class="checkin-info">
+        <div class="cb-title">Giờ hệ thống hiện tại</div>
+        <div class="cb-time" id="live-clock">--:--:--</div>
+        <div class="cb-date">Thứ Tư, 09 Tháng 7 năm 2026</div>
+      </div>
+      <div class="checkin-actions">
+        <div class="cb-status">
+          <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+          Ca Sáng đang hoạt động
+        </div>
+        <button class="checkin-btn in" onclick="handleCheckin()">Check In</button>
+        <button class="checkin-btn" onclick="handleCheckout()">Check Out</button>
+      </div>
+    </div>
+
+    <!-- Search + filter -->
+    <div class="search-bar">
+      <div class="search-input">
+        <svg width="15" height="15" fill="none" stroke="var(--text-3)" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input type="text" placeholder="Tìm nhân viên, mã NV..." id="search-nv">
+      </div>
+      <select class="filter-select">
+        <option>Tất cả ca</option>
+        <option>Ca Sáng</option>
+        <option>Ca Chiều</option>
+        <option>Ca Tối</option>
+        <option>Ca HC</option>
+      </select>
+      <select class="filter-select">
+        <option>Tất cả bộ phận</option>
+        <option>Giao hàng</option>
+        <option>Kho hàng</option>
+        <option>Bốc xếp</option>
+      </select>
+      <button class="btn btn-secondary">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Xuất
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="action-row">
+        <button class="btn btn-secondary" style="font-size:12px;padding:5px 10px">Duyệt tất cả</button>
+        <button class="btn btn-secondary" style="font-size:12px;padding:5px 10px">Gửi nhắc nhở</button>
+        <div class="count-badge">Đang hiển thị <strong>173</strong> nhân viên</div>
+      </div>
+      <div class="table-wrap">
+        <table id="attendance-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" style="cursor:pointer"></th>
+              <th>Nhân viên</th>
+              <th>Mã NV</th>
+              <th>Bộ phận</th>
+              <th>Ca làm việc</th>
+              <th>Giờ vào</th>
+              <th>Giờ ra</th>
+              <th>Tổng giờ</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-body">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /checkcong -->
+
+  <!-- ─── LỊCH LÀM VIỆC PAGE ─────────────────────── -->
+  <div class="page" id="page-lichlamviec">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Lịch Làm Việc</div>
+        <div class="page-sub">Lên lịch và phân công ca làm việc tuần này</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-primary">+ Thêm ca</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="coming-soon">
+        <div class="coming-soon-icon">📅</div>
+        <h3>Lịch Làm Việc</h3>
+        <p>Module lịch phân ca sẽ được tích hợp sau khi map dữ liệu từ hệ thống cũ.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── QUẢN LÝ CA ─────────────────────────────── -->
+  <div class="page" id="page-calamviec">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Quản Lý Ca</div>
+        <div class="page-sub">Cấu hình ca làm việc và phân công</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-primary">+ Tạo ca mới</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="coming-soon">
+        <div class="coming-soon-icon">🕐</div>
+        <h3>Quản Lý Ca Làm Việc</h3>
+        <p>Module này sẽ được cấu hình sau khi tích hợp dữ liệu từ hệ thống hiện tại.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── THEO DÕI ĐƠN HÀNG ─────────────────────── -->
+  <div class="page" id="page-theodoidon">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Theo Dõi Đơn Hàng</div>
+        <div class="page-sub">Giám sát tình trạng xử lý đơn hàng</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="coming-soon">
+        <div class="coming-soon-icon">📦</div>
+        <h3>Theo Dõi Đơn Hàng</h3>
+        <p>Module theo dõi đơn hàng sẽ được tích hợp sau khi hoàn tất API mapping.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── BÁO CÁO ────────────────────────────────── -->
+  <div class="page" id="page-baocao">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Báo Cáo</div>
+        <div class="page-sub">Báo cáo tổng hợp theo kỳ</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-primary">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Xuất Excel
+        </button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Tổng giờ làm tháng này</div></div>
+        <div class="kpi-val">4,218</div>
+        <div class="kpi-footer"><span class="kpi-delta up">+5.2%</span><span class="kpi-period">so tháng trước</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Ngày vắng</div></div>
+        <div class="kpi-val">47</div>
+        <div class="kpi-footer"><span class="kpi-delta down">+12</span><span class="kpi-period">so tháng trước</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Giờ OT</div></div>
+        <div class="kpi-val">312</div>
+        <div class="kpi-footer"><span class="kpi-delta up">+8.1%</span><span class="kpi-period">so tháng trước</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Tỷ lệ chuyên cần</div></div>
+        <div class="kpi-val" style="color:var(--success)">91.2%</div>
+        <div class="kpi-footer"><span class="kpi-delta down">-0.8%</span><span class="kpi-period">so tháng trước</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="coming-soon">
+        <div class="coming-soon-icon">📊</div>
+        <h3>Biểu đồ chi tiết</h3>
+        <p>Biểu đồ xu hướng và báo cáo chi tiết sẽ được tích hợp sau.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NGOẠI LỆ PAGE ──────────────────────────── -->
+  <div class="page" id="page-ngoaile">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Xử Lý Ngoại Lệ</div>
+        <div class="page-sub">Duyệt nghỉ phép, OT, và điều chỉnh công</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-primary">+ Tạo yêu cầu</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="accent-bar"></span>Yêu Cầu Đang Chờ Duyệt</div>
+        <span class="chip chip-warning">3 chờ duyệt</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nhân viên</th><th>Loại</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th><th>Hành động</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div style="font-weight:600">Trần Thị M.</div><div class="td-sub">NV-1992</div></td>
+              <td><span class="chip chip-info">Nghỉ phép</span></td>
+              <td class="td-num text-sm">10/07 – 11/07</td>
+              <td class="text-sm text-muted">Việc gia đình</td>
+              <td><span class="chip chip-warning">Chờ duyệt</span></td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-primary" style="padding:4px 10px;font-size:12px">Duyệt</button>
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px">Từ chối</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600">Lê Hoàng K.</div><div class="td-sub">NV-2071</div></td>
+              <td><span class="chip chip-info">Làm thêm giờ</span></td>
+              <td class="td-num text-sm">09/07 · 3h OT</td>
+              <td class="text-sm text-muted">Hỗ trợ cao điểm</td>
+              <td><span class="chip chip-warning">Chờ duyệt</span></td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-primary" style="padding:4px 10px;font-size:12px">Duyệt</button>
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px">Từ chối</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600">Phạm Anh T.</div><div class="td-sub">NV-1845</div></td>
+              <td><span class="chip chip-neutral">Điều chỉnh công</span></td>
+              <td class="td-num text-sm">08/07 · thiếu 30ph</td>
+              <td class="text-sm text-muted">Lỗi máy chấm</td>
+              <td><span class="chip chip-warning">Chờ duyệt</span></td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-primary" style="padding:4px 10px;font-size:12px">Duyệt</button>
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px">Từ chối</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── RIDER PAGE ─────────────────────────────── -->
+  <div class="page" id="page-rider">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Rider</div>
+        <div class="page-sub">Thông tin sẽ được map sau khi hoàn tất bản HTML · Dữ liệu mẫu</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn btn-secondary">Lọc</button>
+        <button class="btn btn-primary">+ Thêm Rider</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom:20px">
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Tổng Rider</div></div>
+        <div class="kpi-val">48</div>
+        <div class="kpi-footer"><span class="kpi-delta up">+2</span><span class="kpi-period">tháng này</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Đang hoạt động</div></div>
+        <div class="kpi-val" style="color:var(--success)">41</div>
+        <div class="kpi-footer"><span class="kpi-delta up">85.4%</span><span class="kpi-period">tỷ lệ active</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Đơn hôm nay</div></div>
+        <div class="kpi-val">1,695</div>
+        <div class="kpi-footer"><span class="kpi-delta neu">avg 41.3</span><span class="kpi-period">đơn/rider</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-label">Tỷ lệ thành công</div></div>
+        <div class="kpi-val" style="color:var(--success)">94.2%</div>
+        <div class="kpi-footer"><span class="kpi-delta up">+1.1%</span><span class="kpi-period">so hôm qua</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div class="card-title"><span class="accent-bar"></span>Danh Sách Rider</div>
+        <span style="font-size:12px;color:var(--text-3);font-style:italic">Dữ liệu sẽ được map từ GAS sau</span>
+      </div>
+      <div style="padding:16px">
+        <div class="rider-grid" id="rider-grid"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+/* ─── NAVIGATION ──────────────────────────────────────── */
+const pages = {
+  dashboard:   { page: 'dashboard',  breadcrumb: 'Tổng Quan' },
+  checkcong:   { page: 'checkcong',  breadcrumb: 'Chấm Công' },
+  lichlamviec: { page: 'lichlamviec',breadcrumb: 'Lịch Làm Việc' },
+  calamviec:   { page: 'calamviec',  breadcrumb: 'Quản Lý Ca' },
+  theodoidon:  { page: 'theodoidon', breadcrumb: 'Theo Dõi Đơn Hàng' },
+  baocao:      { page: 'baocao',     breadcrumb: 'Báo Cáo' },
+  ngoaile:     { page: 'ngoaile',    breadcrumb: 'Xử Lý Ngoại Lệ' },
+  rider:       { page: 'rider',      breadcrumb: 'Rider' },
+};
+
+function navigate(key, el) {
+  // hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // show target
+  const cfg = pages[key];
+  if (!cfg) return;
+  document.getElementById('page-' + cfg.page).classList.add('active');
+  document.getElementById('breadcrumb-current').textContent = cfg.breadcrumb;
+
+  // update nav active states
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (!n.id) n.classList.remove('active');
+  });
+  document.querySelectorAll('.nav-sub-item').forEach(n => n.classList.remove('active'));
+  if (el) {
+    if (el.classList.contains('nav-sub-item')) el.classList.add('active');
+    else if (el.classList.contains('nav-item')) el.classList.add('active');
+  }
+}
+
+function toggleGroup(name, el) {
+  const sub = document.getElementById('sub-' + name);
+  const isOpen = sub.classList.contains('open');
+  sub.classList.toggle('open');
+  el.classList.toggle('open');
+}
+
+// Auto-open Vận Hành
+document.getElementById('sub-vanhanh').classList.add('open');
+document.getElementById('nav-vanhanh').classList.add('open');
+
+/* ─── THEME ───────────────────────────────────────────── */
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  updateThemeIcon(next);
+  // re-draw charts with updated colors
+  setTimeout(drawCharts, 50);
+}
+function updateThemeIcon(theme) {
+  const icon = document.getElementById('theme-icon');
+  if (theme === 'dark') {
+    icon.innerHTML = '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+  } else {
+    icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+  }
+}
+
+/* ─── LIVE CLOCK ──────────────────────────────────────── */
+function updateClock() {
+  const el = document.getElementById('live-clock');
+  if (!el) return;
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  el.textContent = h + ':' + m + ':' + s;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ─── CHECK IN/OUT ────────────────────────────────────── */
+function handleCheckin() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  showToast('Check-in thành công lúc ' + h + ':' + m, 'success');
+}
+function handleCheckout() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  showToast('Check-out thành công lúc ' + h + ':' + m, 'success');
+}
+
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.style.cssText = `
+    position:fixed; bottom:24px; right:24px; z-index:9999;
+    background:${type === 'success' ? 'var(--success)' : 'var(--danger)'};
+    color:#fff; padding:12px 18px; border-radius:8px;
+    font-size:13px; font-weight:600; box-shadow:0 4px 16px rgba(0,0,0,.2);
+    transform:translateY(8px); opacity:0;
+    transition:all .2s ease;
+  `;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity='1'; t.style.transform='translateY(0)'; });
+  setTimeout(() => {
+    t.style.opacity='0'; t.style.transform='translateY(8px)';
+    setTimeout(() => t.remove(), 300);
+  }, 3000);
+}
+
+/* ─── DONUT CHART ─────────────────────────────────────── */
+function drawDonut(canvasId, segments, innerText) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const R = Math.min(W,H)/2 - 8;
+  const r = R * 0.62;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const total = segments.reduce((s, seg) => s + seg.value, 0);
+  let startAngle = -Math.PI / 2;
+  const gap = 0.02;
+
+  segments.forEach(seg => {
+    const angle = (seg.value / total) * (Math.PI * 2 - gap * segments.length);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, startAngle + gap/2, startAngle + angle + gap/2);
+    ctx.arc(cx, cy, r, startAngle + angle + gap/2, startAngle + gap/2, true);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    startAngle += angle + gap;
+  });
+}
+
+function drawCharts() {
+  drawDonut('donut-attendance', [
+    { value: 118, color: '#10B981' },
+    { value: 24,  color: '#F59E0B' },
+    { value: 12,  color: '#EF4444' },
+    { value: 19,  color: '#94A3B8' },
+  ]);
+}
+drawCharts();
+
+/* ─── ATTENDANCE TABLE DATA ───────────────────────────── */
+const employees = [
+  { name:'Nguyễn Văn A', id:'NV-1001', dept:'Giao hàng', shift:'Ca Sáng', in:'06:02', out:'14:05', hours:'8.1', status:'success', statusLabel:'Đúng giờ' },
+  { name:'Trần Thị B',   id:'NV-1002', dept:'Kho hàng',  shift:'Ca Sáng', in:'06:18', out:'14:22', hours:'8.1', status:'warning', statusLabel:'Trễ 18ph' },
+  { name:'Lê Văn C',     id:'NV-1003', dept:'Văn phòng', shift:'Ca HC',   in:'08:01', out:'17:03', hours:'9.0', status:'success', statusLabel:'Đúng giờ' },
+  { name:'Phạm Thị D',   id:'NV-1004', dept:'Bốc xếp',   shift:'Ca Sáng', in:'—',     out:'—',     hours:'—',   status:'neutral',  statusLabel:'Nghỉ phép' },
+  { name:'Hoàng Minh T', id:'NV-2041', dept:'Giao hàng', shift:'Ca Sáng', in:'—',     out:'—',     hours:'—',   status:'warning', statusLabel:'Chưa vào' },
+  { name:'Vũ Thị L.',    id:'NV-1887', dept:'Kho hàng',  shift:'Ca Sáng', in:'—',     out:'—',     hours:'—',   status:'danger',  statusLabel:'Vắng mặt' },
+  { name:'Đỗ Quang H.',  id:'NV-2103', dept:'Bốc xếp',   shift:'Ca Sáng', in:'06:31', out:'—',     hours:'—',   status:'warning', statusLabel:'Trễ 31ph' },
+  { name:'Ngô Thị P.',   id:'NV-1654', dept:'Kiểm hàng', shift:'Ca HC',   in:'—',     out:'—',     hours:'—',   status:'neutral',  statusLabel:'Chưa đến giờ' },
+  { name:'Bùi Văn Q.',   id:'NV-2210', dept:'Giao hàng', shift:'Ca Chiều',in:'14:01', out:'—',     hours:'—',   status:'success', statusLabel:'Đúng giờ' },
+  { name:'Đinh Thị R.',  id:'NV-1799', dept:'Văn phòng', shift:'Ca HC',   in:'08:05', out:'17:10', hours:'9.1', status:'success', statusLabel:'Đúng giờ' },
+];
+
+const statusMap = { success:'chip-success', warning:'chip-warning', danger:'chip-danger', neutral:'chip-neutral' };
+
+function renderAttendance(data) {
+  const tbody = document.getElementById('attendance-body');
+  tbody.innerHTML = data.map(e => `
+    <tr>
+      <td><input type="checkbox" style="cursor:pointer"></td>
+      <td><div style="font-weight:600">${e.name}</div></td>
+      <td class="td-num" style="font-size:12px;color:var(--text-3)">${e.id}</td>
+      <td><span class="text-sm text-muted">${e.dept}</span></td>
+      <td><span class="text-sm">${e.shift}</span></td>
+      <td class="td-num">${e.in}</td>
+      <td class="td-num">${e.out}</td>
+      <td class="td-num">${e.hours}</td>
+      <td><span class="chip ${statusMap[e.status]}">${e.statusLabel}</span></td>
+      <td><button class="btn btn-secondary" style="padding:4px 8px;font-size:11.5px">Sửa</button></td>
+    </tr>
+  `).join('');
+}
+renderAttendance(employees);
+
+document.getElementById('search-nv').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  const filtered = employees.filter(e => e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q));
+  renderAttendance(filtered);
+});
+
+/* ─── RIDER CARDS ─────────────────────────────────────── */
+const riders = [
+  { name:'Trần Minh K.',   id:'RD-001', orders:52, rate:'96%', hours:'8.2', color:'#E8380D' },
+  { name:'Nguyễn Thị H.',  id:'RD-002', orders:48, rate:'94%', hours:'7.9', color:'#3B82F6' },
+  { name:'Lê Văn S.',      id:'RD-003', orders:61, rate:'98%', hours:'9.1', color:'#10B981' },
+  { name:'Phạm Đức T.',    id:'RD-004', orders:39, rate:'89%', hours:'7.5', color:'#8B5CF6' },
+  { name:'Hoàng Anh V.',   id:'RD-005', orders:44, rate:'91%', hours:'8.0', color:'#F59E0B' },
+  { name:'Đỗ Thị M.',      id:'RD-006', orders:57, rate:'95%', hours:'8.6', color:'#06B6D4' },
+];
+
+function renderRiders() {
+  const grid = document.getElementById('rider-grid');
+  grid.innerHTML = riders.map(r => `
+    <div class="rider-card">
+      <div class="rider-top">
+        <div class="rider-avatar" style="background:${r.color}">${r.name.charAt(0)}</div>
+        <div>
+          <div class="rider-name">${r.name}</div>
+          <div class="rider-id">${r.id}</div>
+        </div>
+      </div>
+      <div class="rider-stats">
+        <div class="rs-item">
+          <div class="rs-val">${r.orders}</div>
+          <div class="rs-lbl">Đơn</div>
+        </div>
+        <div class="rs-item">
+          <div class="rs-val" style="color:var(--success)">${r.rate}</div>
+          <div class="rs-lbl">Thành công</div>
+        </div>
+        <div class="rs-item">
+          <div class="rs-val">${r.hours}h</div>
+          <div class="rs-lbl">Giờ làm</div>
+        </div>
+      </div>
+      <div class="rider-footer">
+        <span class="chip chip-success">Đang hoạt động</span>
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:11.5px">Xem chi tiết</button>
+      </div>
+    </div>
+  `).join('');
+}
+renderRiders();
+
+/* ─── FOCUS STYLES ────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Tab') document.body.classList.add('keyboard-nav');
+});
+document.addEventListener('mousedown', () => {
+  document.body.classList.remove('keyboard-nav');
+});
+</script>
+<style>
+.keyboard-nav *:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+body:not(.keyboard-nav) *:focus { outline: none; }
+</style>
+</body>
+</html>
